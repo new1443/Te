@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5">
+    <title>نحو الإملاء - الأزهري الصغير</title>
+    <style>
+        /* ------------------ إعدادات عامة ------------------ */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Tahoma', 'Arial', sans-serif;
+            background: linear-gradient(145deg, #e0f7fa 0%, #f0fdf4 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            margin: 0;
+        }
+
+        /* الحاوية الرئيسية - بطاقة التطبيق */
+        #app {
+            max-width: 780px;
+            width: 100%;
+            background-color: #ffffff;
+            border-radius: 56px 56px 40px 40px;
+            box-shadow: 0 20px 40px rgba(0, 80, 100, 0.2);
+            padding: 28px 24px 32px;
+            transition: 0.3s;
+            border: 2px solid #b2ebf2;
+            position: relative;
+        }
+
+        /* ------------------ شريط التقدم ------------------ */
+        .progress-wrapper {
+            background: #e6f7ff;
+            border-radius: 60px;
+            height: 20px;
+            margin-bottom: 28px;
+            border: 1px solid #80deea;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+        }
+        #progress-bar {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #26a69a, #00b4d8);
+            border-radius: 60px;
+            transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 0 8px #4dd0e1;
+        }
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: #00796b;
+            font-weight: 600;
+            margin-top: -20px;
+            margin-bottom: 20px;
+            padding: 0 4px;
+        }
+
+        /* ------------------ بطاقات المحتوى ------------------ */
+        .level-badge {
+            display: inline-block;
+            background: #00b4d8;
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+            padding: 6px 18px;
+            border-radius: 40px;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+
+        h2 {
+            font-size: 28px;
+            color: #0d3b4c;
+            margin-bottom: 8px;
+            font-weight: 800;
+        }
+
+        .card-explanation {
+            background: #f8f9fa;
+            border-right: 6px solid #2a9d8f;
+            padding: 20px 22px;
+            border-radius: 24px;
+            margin: 16px 0 24px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.02);
+            font-size: 18px;
+            line-height: 1.8;
+            color: #1e3c43;
+        }
+        .card-explanation strong {
+            color: #0b5e7c;
+            font-size: 20px;
+        }
+        .example-box {
+            background: #e0f2f1;
+            padding: 14px 18px;
+            border-radius: 20px;
+            margin-top: 14px;
+            border: 1px dashed #2a9d8f;
+            font-size: 17px;
+        }
+
+        /* ------------------ التمارين (الأسئلة) ------------------ */
+        .question-text {
+            font-size: 22px;
+            font-weight: 700;
+            color: #0d3b4c;
+            background: #f5fcff;
+            padding: 18px 16px;
+            border-radius: 30px;
+            border: 2px solid #b2ebf2;
+            margin: 20px 0 24px;
+            text-align: center;
+        }
+        .question-text .blank {
+            display: inline-block;
+            min-width: 70px;
+            border-bottom: 4px solid #00b4d8;
+            margin: 0 6px;
+            color: #00695c;
+            font-weight: 900;
+        }
+
+        /* خيارات الإجابة (أزرار كبيرة دائرية) */
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+        .option-btn {
+            background: white;
+            border: 2px solid #cfd8dc;
+            border-radius: 60px;
+            padding: 18px 24px;
+            font-size: 22px;
+            font-weight: 600;
+            color: #1e3c43;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            font-family: inherit;
+            letter-spacing: 0.5px;
+        }
+        .option-btn:hover {
+            border-color: #00b4d8;
+            background: #f0fcff;
+            transform: scale(1.01);
+        }
+        .option-btn.selected {
+            border-color: #2a9d8f;
+            background: #e0f2f1;
+            box-shadow: 0 0 0 3px rgba(42, 157, 143, 0.3);
+        }
+        .option-btn.correct-answer {
+            border-color: #2e7d32;
+            background: #c8e6c9;
+            color: #1b5e20;
+        }
+        .option-btn.wrong-answer {
+            border-color: #c62828;
+            background: #ffcdd2;
+            color: #b71c1c;
+        }
+        .option-btn:disabled {
+            opacity: 0.85;
+            cursor: default;
+        }
+
+        /* ------------------ التغذية الراجعة (الرد) ------------------ */
+        #feedback-area {
+            background: #f4f9ff;
+            border-radius: 30px;
+            padding: 20px 22px;
+            margin: 16px 0 24px;
+            border: 2px solid #e0f2fe;
+            display: none;
+            font-size: 18px;
+            line-height: 1.7;
+        }
+        #feedback-area .icon-big {
+            font-size: 40px;
+            display: block;
+            text-align: center;
+            margin-bottom: 6px;
+        }
+        #feedback-area .fb-title {
+            font-weight: 800;
+            font-size: 22px;
+        }
+        .fb-correct .fb-title { color: #2e7d32; }
+        .fb-wrong .fb-title { color: #c62828; }
+        .fb-explain {
+            color: #1e3c43;
+            background: white;
+            padding: 12px 16px;
+            border-radius: 20px;
+            margin-top: 12px;
+            border-right: 4px solid #ffb74d;
+        }
+
+        /* ------------------ أزرار التحكم ------------------ */
+        .action-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+        .btn {
+            border: none;
+            border-radius: 60px;
+            padding: 16px 32px;
+            font-size: 20px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.05);
+            font-family: inherit;
+            min-width: 140px;
+            justify-content: center;
+        }
+        .btn-primary {
+            background: #00b4d8;
+            color: white;
+        }
+        .btn-primary:hover:not(:disabled) {
+            background: #0097a7;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 18px rgba(0, 180, 216, 0.3);
+        }
+        .btn-primary:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-success {
+            background: #2a9d8f;
+            color: white;
+        }
+        .btn-success:hover:not(:disabled) {
+            background: #1e7a6e;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 18px rgba(42, 157, 143, 0.3);
+        }
+        .btn-outline {
+            background: transparent;
+            border: 3px solid #00b4d8;
+            color: #007c9e;
+        }
+        .btn-outline:hover {
+            background: #e6f7ff;
+        }
+
+        /* ------------------ شهادة الإنجاز (الاحتفال) ------------------ */
+        #certificate {
+            display: none;
+            text-align: center;
+            padding: 24px 10px 10px;
+            animation: celebrationPop 0.7s ease;
+        }
+        @keyframes celebrationPop {
+            0% { transform: scale(0.7); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .cert-badge {
+            font-size: 72px;
+            line-height: 1.2;
+        }
+        .cert-title {
+            font-size: 36px;
+            font-weight: 900;
+            color: #0d3b4c;
+            margin: 16px 0 8px;
+        }
+        .cert-sub {
+            font-size: 22px;
+            color: #2a9d8f;
+            background: #e0f2f1;
+            display: inline-block;
+            padding: 8px 36px;
+            border-radius: 60px;
+            margin: 12px 0;
+        }
+        .cert-message {
+            font-size: 20px;
+            background: #fff9c4;
+            padding: 20px;
+            border-radius: 32px;
+            border: 2px solid #fdd835;
+            margin: 20px 0;
+        }
+        .confetti {
+            font-size: 44px;
+            letter-spacing: 10px;
+        }
+
+        /* ------------------ التوافق مع الموبايل ------------------ */
+        @media (max-width: 600px) {
+            #app { padding: 20px 14px; border-radius: 36px; }
+            h2 { font-size: 24px; }
+            .card-explanation { font-size: 17px; padding: 16px; }
+            .question-text { font-size: 19px; padding: 14px; }
+            .option-btn { font-size: 19px; padding: 16px 18px; }
+            .btn { font-size: 18px; padding: 14px 20px; min-width: 110px; }
+            .cert-title { font-size: 28px; }
+            .action-row { flex-direction: column; }
+            .action-row .btn { width: 100%; }
+        }
+        @media (max-width: 400px) {
+            .option-btn { font-size: 17px; padding: 14px 12px; }
+        }
+
+        /* فئة إخفاء مساعدة */
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <!-- شريط التقدم -->
+    <div class="progress-wrapper">
+        <div id="progress-bar" style="width: 0%;"></div>
+    </div>
+    <div class="progress-label">
+        <span>🏆 التقدم</span>
+        <span id="progress-text">0%</span>
+    </div>
+
+    <!-- حاوية المستوى الحالي (شرح + تمرين) -->
+    <div id="level-container">
+        <!-- سيتم حقن المحتوى هنا بواسطة JS -->
+    </div>
+
+    <!-- منطقة التغذية الراجعة -->
+    <div id="feedback-area"></div>
+
+    <!-- أزرار التحكم -->
+    <div class="action-row">
+        <button id="reset-btn" class="btn btn-outline" style="min-width:80px;">↺ إعادة</button>
+        <button id="next-btn" class="btn btn-primary" disabled>المستوى التالي ➜</button>
+    </div>
+
+    <!-- شهادة الإنجاز -->
+    <div id="certificate">
+        <div class="cert-badge">🎊🎉🏅</div>
+        <div class="cert-title">أحسنتَ! أتممتَ الرحلة</div>
+        <div class="cert-sub">شهادة تقدير</div>
+        <div class="cert-message">
+            <strong>الطالب المجتهد</strong><br>
+            اجتزت مستويات الإملاء الخمسة بنجاح.<br>
+            أنت نابغة في اللغة العربية! 🌟
+        </div>
+        <div class="confetti">✨📜✍️🎊</div>
+        <button id="restart-celebration-btn" class="btn btn-success" style="margin-top:16px;">🔄 ابدأ من جديد</button>
+    </div>
+</div>
+
+<script>
+    // ================================================================
+    // 1. البيانات التعليمية (المستويات الخمسة) - معالجة الأخطاء الشائعة
+    // ================================================================
+    const levelsData = [{
+        id: 1,
+        title: "التاء المربوطة والمفتوحة – الألف المقصورة والياء",
+        badge: "المستوى الأول",
+        explanation: `
+            <strong>🔹 القاعدة الذهبية:</strong><br>
+            • <strong>التاء المربوطة (ة)</strong> تُنطق (ه) عند الوقف، وتوجد في آخر الأسماء المؤنثة (فاطمة، مدرسة).<br>
+            • <strong>التاء المفتوحة (ت)</strong> تُنطق (ت) دائماً، وتوجد في جمع المؤنث السالم (مسلمات) وفي آخر الأفعال (كتبت).<br>
+            • <strong>الألف المقصورة (ى)</strong> تكتب على صورة الياء دون نقاط، وتُلفظ (ا) (هدى، موسى).<br>
+            • <strong>الياء (ي)</strong> تكتب بالنقاط (علي، يسري).
+            <div class="example-box">📌 مثال: <strong>مدرسة</strong> (ة) ← تاء مربوطة، <strong>كتبت</strong> (ت) ← تاء مفتوحة، <strong>رمى</strong> (ى) ← ألف مقصورة.</div>
+        `,
+        exercises: [{
+            question: 'اختر الكلمة التي تنتهي بـ <strong>تاء مربوطة (ة)</strong> بشكل صحيح:',
+            options: ['مدرست', 'مدرسة', 'مدرسى', 'مدرسي'],
+            correct: 1,
+            wrongExplanation: '❌ "مدرست" تاء مفتوحة، و"مدرسى" ألف مقصورة، و"مدرسي" ياء. الصحيح هو "مدرسة" لأنها تؤنث وتنطق هاء عند الوقف.'
+        }]
+    }, {
+        id: 2,
+        title: "التنوين – لا تكتب النون!",
+        badge: "المستوى الثاني",
+        explanation: `
+            <strong>🔹 القاعدة الذهبية:</strong><br>
+            التنوين هو <strong>نون ساكنة</strong> تُلفظ في النطق ولكن <strong>لا تُكتب</strong> أبداً!<br>
+            • التنوين بالضم (سعيدٌ) يكتب هكذا (ـٌ).<br>
+            • التنوين بالفتح (سعيداً) يكتب هكذا (ـً).<br>
+            • التنوين بالكسر (سعيدٍ) يكتب هكذا (ـٍ).<br>
+            ❌ خطأ شائع: كتابة "سعيدن" أو "سعيداًن" خطأ كبير.
+            <div class="example-box">📌 مثال: <strong>سعيدٌ</strong> (صحيح) ← نطقها (سعيدُن) ولكن نكتبها بدون نون. <strong>سعيدن</strong> (خطأ) ❌</div>
+        `,
+        exercises: [{
+            question: 'كيف تكتب كلمة "سعيد" منونة بالضم (رفع) بشكل صحيح؟',
+            options: ['سعيدن', 'سعيدٌ', 'سعيدً'],
+            correct: 1,
+            wrongExplanation: '❌ "سعيدن" خطأ شائع (كتبت النون ظاهرة). "سعيدً" تنوين فتح. الصحيح هو "سعيدٌ" لأن التنوين بالضم يُكتب كرمز فوق الحرف ولا تُكتب نون.'
+        }]
+    }, {
+        id: 3,
+        title: "همزة الوصل (ا) وهمزة القطع (أ، إ)",
+        badge: "المستوى الثالث",
+        explanation: `
+            <strong>🔹 القاعدة الذهبية (الضوء والظل):</strong><br>
+            • <strong>همزة الوصل (ا)</strong> تُكتب ألفاً بدون همزة فوقها أو تحتها، وتُلفظ في أول الكلام فقط، وتسقط في الوصل (مثل: <strong>استمع</strong>).<br>
+            • <strong>همزة القطع (أ، إ)</strong> تُكتب بهمزة وتُلفظ دائماً (مثل: <strong>أحمد، إسلام</strong>).<br>
+            ❌ تذكر: "لكن" تكتب من غير ألف زائدة، والصحيح <strong>لكن</strong> وليس "لاكن".
+            <div class="example-box">📌 مثال: <strong>استمع</strong> (همزة وصل) vs <strong>أكل</strong> (همزة قطع).<br>ومثال الخطأ: ❌ <strong>لاكن</strong> → الصحيح ✅ <strong>لكن</strong>.</div>
+        `,
+        exercises: [{
+            question: 'اختر الجملة التي كُتبت <strong>صحيحة</strong> إملائياً:',
+            options: ['لاكني سعيدٌ اليوم', 'لكنّي سعيدٌ اليوم', 'لكني سعيدن اليوم'],
+            correct: 1,
+            wrongExplanation: '❌ "لاكني" خطأ (ألف زائدة)، و"سعيدن" خطأ تنوين. الصحيح: "لكنّي سعيدٌ اليوم" لأن "لكن" تكتب بألف واحدة فقط وبدون همزة، والتنوين صحيح.'
+        }]
+    }, {
+        id: 4,
+        title: "الهمزة المتوسطة (بساطة الحركات)",
+        badge: "المستوى الرابع",
+        explanation: `
+            <strong>🔹 القاعدة الذهبية (المبسطة):</strong><br>
+            ننظر إلى <strong>حركة الهمزة</strong> و<strong>حركة الحرف الذي قبلها</strong>، ونكتبها على أقوى حركة:<br>
+            • الكسرة أقوى → تكتب على <strong>ياء (ئ)</strong> (مثل: سائل، فئة).<br>
+            • الضمة أقوى → تكتب على <strong>واو (ؤ)</strong> (مثل: مؤمن، لؤلؤ).<br>
+            • الفتحة أقوى → تكتب على <strong>ألف (أ)</strong> (مثل: سأل، رأى).
+            <div class="example-box">📌 مثال: <strong>سأل</strong> (الفتحة أقوى) ← على الألف. <strong>مؤمن</strong> (الضمة أقوى) ← على الواو.</div>
+        `,
+        exercises: [{
+            question: 'اختر الكلمة التي كتبت فيها الهمزة المتوسطة <strong>على الياء (ئ)</strong> بشكل صحيح:',
+            options: ['سأل', 'مؤمن', 'سائل', 'رأس'],
+            correct: 2,
+            wrongExplanation: '❌ "سأل" على الألف، "مؤمن" على الواو، "رأس" على الألف. الصحيح "سائل" لأن الهمزة مكسورة وما قبلها ألف ساكنة، والكسرة أقوى فتكتب على ياء.'
+        }]
+    }, {
+        id: 5,
+        title: "الألف اللينة في آخر الأفعال",
+        badge: "المستوى الخامس - الأخير",
+        explanation: `
+            <strong>🔹 القاعدة الذهبية:</strong><br>
+            في الفعل الثلاثي (ماضٍ):<br>
+            • إذا كان أصل الألف <strong>ياء</strong> (في المضارع) نكتبها <strong>ألفاً مقصورة (ى)</strong> (مثل: رمى ← يرمي).<br>
+            • إذا كان أصل الألف <strong>واواً</strong> (في المضارع) نكتبها <strong>ألفاً ممدودة (ا)</strong> (مثل: دعا ← يدعو).<br>
+            ❌ خطأ شائع: كتابة (دعى) خطأ، أو (رمي) خطأ.
+            <div class="example-box">📌 مثال: <strong>رمى</strong> (أصلها ياء لأن يرمي) ← تكتب مقصورة. <strong>دعا</strong> (أصلها واو لأن يدعو) ← تكتب ممدودة.</div>
+        `,
+        exercises: [{
+            question: 'اختر الفعل الذي كتبت ألفه اللينة <strong>بشكل صحيح</strong> (ممدودة أو مقصورة):',
+            options: ['دعا إبنه', 'رمى الكرة', 'مشى إلى المدرسة', 'كل ما سبق صحيح'],
+            correct: 3,
+            wrongExplanation: '❌ جميع الخيارات السابقة فيها أخطاء إملائية (مثل كتابة "دعا إبنه" والصحيح "دعا ابنه" لأن ابن همزة وصل، لكن الفعل دعا نفسه صحيح، ورمى صحيح، ومشى صحيح). ولكن السؤال عن كتابة الألف نفسها، فجميع الأفعال المذكورة (دعا، رمى، مشى) كتبت بشكل صحيح، فالإجابة هي "كل ما سبق صحيح".'
+        }]
+    }];
+
+    // ================================================================
+    // 2. حالات التطبيق (State)
+    // ================================================================
+    let currentLevel = 0;               // فهرس المستوى الحالي (0-4)
+    let currentExercise = 0;            // فهرس التمرين داخل المستوى (يوجد واحد فقط حالياً)
+    let isAnswered = false;             // هل أجاب الطالب على التمرين الحالي؟
+    let completedLevels = [false, false, false, false, false]; // حالة إكمال كل مستوى
+    let selectedOptionIndex = -1;       // آخر خيار تم اختياره
+
+    // عناصر DOM
+    const container = document.getElementById('level-container');
+    const feedbackArea = document.getElementById('feedback-area');
+    const progressBar = document.getElementById('progress-bar');
+    const progressText = document.getElementById('progress-text');
+    const nextBtn = document.getElementById('next-btn');
+    const resetBtn = document.getElementById('reset-btn');
+    const certificateDiv = document.getElementById('certificate');
+
+    // ================================================================
+    // 3. الوظائف الأساسية (الرندر، التحديث، التصحيح)
+    // ================================================================
+
+    /** تحديث شريط التقدم بناءً على عدد المستويات المكتملة */
+    function updateProgress() {
+        const done = completedLevels.filter(v => v === true).length;
+        const percent = Math.round((done / levelsData.length) * 100);
+        progressBar.style.width = percent + '%';
+        progressText.textContent = percent + '%';
+    }
+
+    /** التحقق مما إذا كان التطبيق في شاشة الاحتفال */
+    function isCelebrationMode() {
+        return certificateDiv.style.display === 'block';
+    }
+
+    /** عرض شهادة الإنجاز */
+    function showCelebration() {
+        container.style.display = 'none';
+        feedbackArea.style.display = 'none';
+        nextBtn.style.display = 'none';
+        resetBtn.style.display = 'none';
+        certificateDiv.style.display = 'block';
+        // تحديث شريط التقدم إلى 100%
+        completedLevels = [true, true, true, true, true];
+        updateProgress();
+    }
+
+    /** إعادة ضبط التطبيق بالكامل */
+    function resetApp() {
+        if (isCelebrationMode()) {
+            certificateDiv.style.display = 'none';
+            nextBtn.style.display = 'inline-flex';
+            resetBtn.style.display = 'inline-flex';
+        }
+        currentLevel = 0;
+        currentExercise = 0;
+        isAnswered = false;
+        selectedOptionIndex = -1;
+        completedLevels = [false, false, false, false, false];
+        feedbackArea.style.display = 'none';
+        feedbackArea.innerHTML = '';
+        container.style.display = 'block';
+        updateProgress();
+        renderLevel(currentLevel);
+        nextBtn.disabled = true;
+    }
+
+    /** عرض مستوى معين (شرح + تمرين) */
+    function renderLevel(index) {
+        if (index >= levelsData.length) {
+            showCelebration();
+            return;
+        }
+
+        const level = levelsData[index];
+        const exercise = level.exercises[currentExercise] || level.exercises[0];
+
+        // بناء HTML البطاقة
+        let html = `
+            <div class="level-badge">${level.badge}</div>
+            <h2>${level.title}</h2>
+            <div class="card-explanation">
+                ${level.explanation}
+            </div>
+            <div class="question-text">
+                ${exercise.question}
+            </div>
+            <div class="options-grid" id="options-grid">
+        `;
+
+        exercise.options.forEach((opt, idx) => {
+            html += `<button class="option-btn" data-index="${idx}">${opt}</button>`;
+        });
+
+        html += `</div>`;
+        container.innerHTML = html;
+
+        // إضافة مستمعات الأحداث للأزرار
+        const optionBtns = container.querySelectorAll('.option-btn');
+        optionBtns.forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                if (isAnswered) return; // لا يمكن التغيير بعد الإجابة
+                const idx = parseInt(this.dataset.index);
+                handleOptionClick(idx);
+            });
+        });
+
+        // إعادة تعيين حالة الإجابة للسؤال الجديد
+        isAnswered = false;
+        selectedOptionIndex = -1;
+        feedbackArea.style.display = 'none';
+        feedbackArea.innerHTML = '';
+        nextBtn.disabled = true;
+
+        // إذا كان المستوى قد اكتمل سابقاً (حالة نادرة)، نفعّل زر التالي
+        if (completedLevels[index]) {
+            nextBtn.disabled = false;
+            // نعرض التمرين ولكن مع تعطيل الأزرار
+            optionBtns.forEach(btn => btn.disabled = true);
+            // يمكن عرض رسالة "مكتمل"
+        } else {
+            optionBtns.forEach(btn => btn.disabled = false);
+        }
+    }
+
+    /** معالجة النقر على خيار الإجابة */
+    function handleOptionClick(selectedIdx) {
+        if (isAnswered) return;
+
+        const level = levelsData[currentLevel];
+        const exercise = level.exercises[currentExercise] || level.exercises[0];
+        const isCorrect = (selectedIdx === exercise.correct);
+        const optionBtns = container.querySelectorAll('.option-btn');
+
+        // تعطيل جميع الأزرار فوراً
+        optionBtns.forEach(btn => btn.disabled = true);
+
+        // تمييز الإجابة الصحيحة والخاطئة
+        optionBtns.forEach((btn, idx) => {
+            btn.classList.remove('selected', 'correct-answer', 'wrong-answer');
+            if (idx === exercise.correct) {
+                btn.classList.add('correct-answer');
+            }
+            if (idx === selectedIdx && !isCorrect) {
+                btn.classList.add('wrong-answer');
+            }
+            if (idx === selectedIdx) {
+                btn.classList.add('selected');
+            }
+        });
+
+        // تحديث حالة الإجابة
+        isAnswered = true;
+        selectedOptionIndex = selectedIdx;
+
+        // عرض التغذية الراجعة
+        let feedbackHTML = '';
+        if (isCorrect) {
+            const praises = ['أحسنت! 🎉', 'خطوة ممتازة! 🌟', 'أنت نابغة! 💪', 'رائع جداً! ✨'];
+            const randomPraise = praises[Math.floor(Math.random() * praises.length)];
+            feedbackHTML = `
+                <div class="icon-big">✔️</div>
+                <div class="fb-title">${randomPraise}</div>
+                <div style="color:#1e5a3a;">إجابة صحيحة 100%</div>
+            `;
+            feedbackArea.className = 'fb-correct';
+            // تسجيل إكمال المستوى
+            if (!completedLevels[currentLevel]) {
+                completedLevels[currentLevel] = true;
+                updateProgress();
+            }
+            // تفعيل زر التالي
+            nextBtn.disabled = false;
+
+            // التحقق مما إذا كانت جميع المستويات مكتملة لتحديث الزر إلى "احتفال"
+            const allDone = completedLevels.every(v => v === true);
+            if (allDone && currentLevel === levelsData.length - 1) {
+                nextBtn.textContent = '🎊 احتفال';
+            } else {
+                nextBtn.textContent = 'المستوى التالي ➜';
+            }
+
+        } else {
+            feedbackHTML = `
+                <div class="icon-big">❌</div>
+                <div class="fb-title">ليس تماماً .. حاول تذكر القاعدة</div>
+                <div class="fb-explain">
+                    <strong>🔍 شرح الخطأ:</strong><br>
+                    ${exercise.wrongExplanation || 'راجع القاعدة أعلاه جيداً.'}
+                </div>
+            `;
+            feedbackArea.className = 'fb-wrong';
+            // لا نكمل المستوى، ونبقي زر التالي معطلاً
+            nextBtn.disabled = true;
+        }
+
+        feedbackArea.innerHTML = feedbackHTML;
+        feedbackArea.style.display = 'block';
+    }
+
+    /** الانتقال إلى المستوى التالي أو عرض الاحتفال */
+    function goToNextLevel() {
+        if (!isAnswered && !completedLevels[currentLevel]) {
+            // منع الانتقال إذا لم يتم الإجابة على التمرين
+            return;
+        }
+
+        // إذا كنا في الاحتفال، لا ننفذ
+        if (isCelebrationMode()) return;
+
+        // إذا كان المستوى الحالي مكتملاً، ننتقل للذي يليه
+        if (completedLevels[currentLevel]) {
+            // التأكد من أننا نمرر للخلف
+            if (currentLevel < levelsData.length - 1) {
+                currentLevel++;
+                currentExercise = 0;
+                isAnswered = false;
+                selectedOptionIndex = -1;
+                renderLevel(currentLevel);
+                nextBtn.textContent = 'المستوى التالي ➜';
+                // إذا كان المستوى التالي قد اكتمل بالفعل (لن يحدث في التدفق الطبيعي)
+                if (completedLevels[currentLevel]) {
+                    nextBtn.disabled = false;
+                    // تعطيل الأزرار
+                    const btns = container.querySelectorAll('.option-btn');
+                    btns.forEach(b => b.disabled = true);
+                } else {
+                    nextBtn.disabled = true;
+                }
+                updateProgress();
+            } else {
+                // نهاية المستويات
+                showCelebration();
+            }
+        } else {
+            // إذا لم يكتمل، لا نسمح
+            alert('يجب الإجابة على السؤال أولاً!');
+        }
+    }
+
+    // ================================================================
+    // 4. ربط الأحداث (Event Listeners)
+    // ================================================================
+
+    nextBtn.addEventListener('click', goToNextLevel);
+
+    resetBtn.addEventListener('click', function() {
+        if (isCelebrationMode()) {
+            resetApp();
+        } else {
+            if (confirm('هل تريد إعادة تشغيل التطبيق من البداية؟')) {
+                resetApp();
+            }
+        }
+    });
+
+    // زر إعادة التشغيل من شاشة الاحتفال
+    document.getElementById('restart-celebration-btn').addEventListener('click', resetApp);
+
+    // ================================================================
+    // 5. تشغيل التطبيق
+    // ================================================================
+
+    // تهيئة أولية
+    resetApp(); // يقوم بتعيين الحالة الأولية وعرض المستوى الأول
+
+    console.log('✅ تطبيق "نحو الإملاء - الأزهري الصغير" يعمل بنجاح!');
+    console.log('📚 مصمم خصيصاً لعلاج أخطاء (لاكن، سعيدن) وفق منهج الأزهر.');
+</script>
+</body>
+</html>
